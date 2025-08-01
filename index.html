@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>航拍视频链接</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", STHeiti, sans-serif;
+        }
+        
+        body {
+            background-color: #f8f9fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        
+        .container {
+            background-color: #fff;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            padding: 25px;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #07C160;
+            font-size: 24px;
+            margin-bottom: 25px;
+            font-weight: 500;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 500;
+            color: #555;
+            font-size: 16px;
+        }
+        
+        .date-selector {
+            display: flex;
+            gap: 12px;
+        }
+        
+        select {
+            flex: 1;
+            height: 50px;
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 0 15px;
+            font-size: 17px;
+            background-color: #fff;
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23999' d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 15px center;
+            background-size: 16px;
+        }
+        
+        .button {
+            display: block;
+            width: 100%;
+            height: 52px;
+            background: linear-gradient(to right, #07C160, #05a850);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+        
+        .button:active {
+            transform: scale(0.98);
+            background: linear-gradient(to right, #05a850, #048944);
+        }
+        
+        .result-container {
+            margin-top: 30px;
+            background-color: #f0f8f2;
+            border-radius: 12px;
+            padding: 20px;
+            display: none;
+            border: 1px solid #d0e8d9;
+        }
+        
+        .result-container.active {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .instruction {
+            color: #e74c3c;
+            font-size: 16px;
+            font-weight: 500;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .url-box {
+            background-color: #fff;
+            border: 1px solid #d0e8d9;
+            border-radius: 8px;
+            padding: 15px;
+            font-size: 17px;
+            word-break: break-all;
+            user-select: text;
+            position: relative;
+        }
+        
+        .url-box:active {
+            background-color: #f8fff9;
+        }
+        
+        .copy-hint {
+            text-align: center;
+            color: #07C160;
+            font-size: 14px;
+            margin-top: 10px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .copy-hint.show {
+            opacity: 1;
+        }
+        
+        .footer-note {
+            text-align: center;
+            color: #999;
+            font-size: 13px;
+            margin-top: 30px;
+            line-height: 1.5;
+        }
+        
+        /* 微信环境特殊提示 */
+        .weixin-warning {
+            background-color: #fff6f6;
+            border: 1px solid #ffd1d1;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 25px;
+            color: #e74c3c;
+            font-size: 15px;
+            display: flex;
+            align-items: flex-start;
+        }
+        
+        .weixin-warning::before {
+            content: "⚠️";
+            margin-right: 10px;
+            font-size: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>航拍视频链接</h1>
+        
+        <div class="weixin-warning">
+            温馨提示：微信内无法直接打开领取链接，请按下方指引操作
+        </div>
+        
+        <div class="form-group">
+            <label for="month">选择月份</label>
+            <div class="date-selector">
+                <select id="month">
+                    <!-- 月份由JS动态生成 -->
+                </select>
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label for="day">选择日期</label>
+            <div class="date-selector">
+                <select id="day">
+                    <!-- 日期由JS动态生成 -->
+                </select>
+            </div>
+        </div>
+        
+        <button class="button" id="generateBtn">生成领取链接</button>
+        
+        <div class="result-container" id="resultContainer">
+            <p class="instruction">请复制此网址，退出微信后使用浏览器打开</p>
+            <div class="url-box" id="urlDisplay"></div>
+            <p class="copy-hint" id="copyHint">已复制到剪贴板</p>
+        </div>
+        
+        <div class="footer-note">
+            <p>选择日期后生成专属领取链接</p>
+            <p>请使用手机浏览器访问生成链接</p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 基础URL
+            const baseUrl = "www.ccha.top:50059/";
+            
+            const monthSelect = document.getElementById('month');
+            const daySelect = document.getElementById('day');
+            const generateBtn = document.getElementById('generateBtn');
+            const resultContainer = document.getElementById('resultContainer');
+            const urlDisplay = document.getElementById('urlDisplay');
+            const copyHint = document.getElementById('copyHint');
+            
+            // 生成月份选项 (1-12月)
+            for (let i = 1; i <= 12; i++) {
+                const option = document.createElement('option');
+                option.value = i;
+                option.textContent = i + '月';
+                monthSelect.appendChild(option);
+            }
+            
+            // 初始生成日期选项 (默认31天)
+            updateDayOptions();
+            
+            // 月份变化时更新日期选项
+            monthSelect.addEventListener('change', updateDayOptions);
+            
+            // 生成按钮点击事件
+            generateBtn.addEventListener('click', generateUrl);
+            
+            // 点击URL框自动复制
+            urlDisplay.addEventListener('click', copyUrlToClipboard);
+            
+            // 更新日期选项函数
+            function updateDayOptions() {
+                const month = parseInt(monthSelect.value);
+                let days = 31;
+                
+                // 根据月份确定天数
+                if ([4, 6, 9, 11].includes(month)) {
+                    days = 30;
+                } else if (month === 2) {
+                    days = 29; // 默认29天（闰年）
+                }
+                
+                // 清空现有选项
+                daySelect.innerHTML = '';
+                
+                // 生成新的日期选项
+                for (let i = 1; i <= days; i++) {
+                    const option = document.createElement('option');
+                    option.value = i;
+                    option.textContent = i + '日';
+                    daySelect.appendChild(option);
+                }
+            }
+            
+            // 生成URL函数
+            function generateUrl() {
+                const month = monthSelect.value;
+                const day = daySelect.value;
+                
+                // 格式化日期：不补零的月.日格式
+                const dateFormat = `${month}.${day}`;
+                
+                // 完整URL
+                const fullUrl = baseUrl + dateFormat;
+                
+                // 显示结果
+                urlDisplay.textContent = fullUrl;
+                resultContainer.classList.add('active');
+            }
+            
+            // 复制URL到剪贴板
+            function copyUrlToClipboard() {
+                const textArea = document.createElement('textarea');
+                textArea.value = urlDisplay.textContent;
+                document.body.appendChild(textArea);
+                textArea.select();
+                
+                try {
+                    const successful = document.execCommand('copy');
+                    if (successful) {
+                        // 显示复制成功提示
+                        copyHint.classList.add('show');
+                        setTimeout(() => {
+                            copyHint.classList.remove('show');
+                        }, 2000);
+                    }
+                } catch (err) {
+                    console.error('复制失败:', err);
+                }
+                
+                document.body.removeChild(textArea);
+            }
+            
+            // 微信环境检测（非必须但增强体验）
+            const isWeixin = /MicroMessenger/i.test(navigator.userAgent);
+            if (isWeixin) {
+                document.querySelector('.weixin-warning').style.display = 'flex';
+            }
+        });
+    </script>
+</body>
+</html>
